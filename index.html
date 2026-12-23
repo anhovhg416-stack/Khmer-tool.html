@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Khmer Recap Studio — Hakz-Style Full Deck</title>
+  <style>
+    :root {
+      --bg: #0b0e16; --panel: #121826; --panel-2: #192234;
+      --text: #f3f6ff; --muted: #9fb0d3; --accent: #38bdf8; --accent-2: #ec4899;
+      --gold: #fbbf24; --ok: #34d399; --danger: #f87171; --border: rgba(255,255,255,.12);
+    }
+    [data-theme="light"] {
+      --bg: #eef2f7; --panel: #ffffff; --panel-2: #f1f5f9;
+      --text: #0f172a; --muted: #475569; --accent: #0284c7; --accent-2: #db2777;
+      --border: rgba(15,23,42,.14);
+    }
+    [data-theme="pink"] {
+      --bg: #26101e; --panel: rgba(255,232,243,.97); --panel-2: #ffeef6;
+      --text: #3a1228; --muted: #8b4b6d; --accent: #ff4d94; --accent-2: #ff85b8;
+      --border: rgba(255,77,148,.28);
+    }
+    [data-theme="neon"] {
+      --bg: #071318; --panel: #0d1f28; --panel-2: #142c38;
+      --text: #e8fcff; --muted: #84b8c4; --accent: #00f5d4; --accent-2: #7c5cff;
+      --border: rgba(0,245,212,.28);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Noto Sans Khmer", sans-serif; background: var(--bg); color: var(--text); padding: 12px; }
+    .snow { position: fixed; inset: 0; pointer-events: none; display: none; z-index: 0; }
+    [data-theme="pink"] .snow { display: block; }
+    .flake { position: absolute; top: -12px; color: #ffd6e8; opacity: .85; animation: fall linear infinite; }
+    @keyframes fall { to { transform: translateY(105vh) translateX(20px); } }
+
+    .app { position: relative; z-index: 1; max-width: 1180px; margin: 0 auto; display: grid; gap: 10px; }
+    .bar, .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
+    .bar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .grid-main { display: grid; grid-template-columns: minmax(290px, 1fr) minmax(340px, 1.35fr); gap: 10px; }
+    @media (max-width: 860px) { .grid-main { grid-template-columns: 1fr; } }
+
+    input, select, textarea {
+      width: 100%; background: var(--panel-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font-size: 13px;
+    }
+    textarea { min-height: 92px; font-family: ui-monospace, monospace; }
+    .btn {
+      border: 0; border-radius: 10px; padding: 8px 12px; font-weight: 700; font-size: 12px;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2)); color: #081018;
+    }
+    .btn.gold { background: linear-gradient(90deg, #fbbf24, #f59e0b); color: #111827; }
+    .btn.ok { background: var(--ok); color: #062117; }
+    .btn.danger { background: rgba(248,113,113,.18); color: var(--danger); border: 1px solid rgba(248,113,113,.4); }
+    .btn.ghost { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+    .chip.active { outline: 2px solid var(--accent); }
+    .badge { font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--border); }
+    .badge.pro { color: var(--ok); border-color: rgba(52,211,153,.45); }
+
+    .stage { position: relative; background: #000; border-radius: 12px; overflow: hidden; aspect-ratio: 16/9; display: grid; place-items: center; }
+    .stage video { width: 100%; height: 100%; object-fit: contain; }
+    .sub-overlay {
+      position: absolute; left: 6%; right: 6%; bottom: 8%; text-align: center;
+      font-weight: 800; font-size: clamp(14px, 2.4vw, 24px); color: #fde047;
+      text-shadow: 0 2px 6px rgba(0,0,0,.95), -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
+      pointer-events: none; padding: 4px 8px; border-radius: 8px; background: rgba(0,0,0,.35);
+    }
+
+    .table-wrap { max-height: 330px; overflow: auto; border: 1px solid var(--border); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 6px; text-align: left; vertical-align: top; }
+    th { position: sticky; top: 0; background: var(--panel-2); z-index: 1; }
+    td input { padding: 5px 6px; font-size: 11px; }
+
+    .timeline { display: grid; gap: 6px; }
+    .track { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 8px; }
+    .track-title { font-size: 11px; font-weight: 700; color: var(--accent); margin-bottom: 6px; }
+    .clips { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 2px; }
+    .clip { min-width: 110px; background: rgba(56,189,248,.16); border: 1px solid rgba(56,189,248,.4); border-radius: 8px; padding: 5px 7px; font-size: 11px; cursor: pointer; }
+    .clip.voice { background: rgba(52,211,153,.16); border-color: rgba(52,211,153,.4); }
+
+    .admin-box, .modal-bg { display: none; }
+    .admin-box.open { display: grid; gap: 10px; }
+    .modal-bg.open { position: fixed; inset: 0; background: rgba(0,0,0,.68); display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 50; }
+    .modal { width: 100%; max-width: 420px; background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 16px; display: grid; gap: 10px; }
+    .msg { font-size: 12px; color: var(--accent); min-height: 16px; }
+  </style>
+</head>
+<body data-theme="pink">
+  <div class="snow" id="snow"></div>
+  <div class="app">
+    <div class="bar">
+      <div class="row">
+        <strong id="brandTitle">Khmer Recap Studio — Full Deck</strong>
+        <span class="badge" id="planBadge">FREE</span>
+      </div>
+      <div class="row">
+        <input id="apiKey" type="password" placeholder="Gemini API Key (AIza...)" style="width:210px" />
+        <button class="btn gold" id="btnAdmin">Admin</button>
+        <button class="btn ghost chip" data-theme="dark">Dark</button>
+        <button class="btn ghost chip" data-theme="light">Light</button>
+        <button class="btn ghost chip active" data-theme="pink">Pink Snow</button>
+        <button class="btn ghost chip" data-theme="neon">Neon</button>
+      </div>
+    </div>
+
+    <div class="card admin-box" id="adminBox">
+      <div class="row" style="justify-content:space-between">
+        <strong>Admin Control (`DR-Admin@2026`)</strong>
+        <div class="row">
+          <button class="btn ok" id="btnMasterPro">បើក/បិទ Master Pro</button>
+          <button class="btn danger" id="btnLockAdmin">ចាក់សោ</button>
+        </div>
+      </div>
+      <textarea id="glossaryInput">{"林动":"លីនដុង","绫清竹":"លីងឈីងជូ","应欢欢":"អ៊ីងហួនហួន","萧炎":"សៀវយាន","シン社長":"លោកប្រធានស៊ីន"}</textarea>
+    </div>
+
+    <div class="bar">
+      <div class="row">
+        <label class="btn ghost" style="margin:0">
+          Upload Video <input id="vidInput" type="file" accept="video/*" hidden />
+        </label>
+        <button class="btn" id="btnTranslateAll">Auto Translate → KH</button>
+        <button class="btn ok" id="btnSpeakAll">អានសំឡេងខ្មែរ</button>
+        <button class="btn ghost" id="btnStopSpeak">បញ្ឈប់សំឡេង</button>
+        <button class="btn gold" id="btnRenderVideo">Render Video (WebM + Sub)</button>
+        <a class="btn ok" id="dlVideo" download="recap_kh.webm" style="display:none">Download Video</a>
+      </div>
+      <div class="row">
+        <select id="voiceSelect" style="width:170px">
+          <option value="male">ពិសិដ្ឋ (ប្រុស)</option>
+          <option value="female">ស្រីមុំ (ស្រី)</option>
+          <option value="clone">Voice Clone (Pro)</option>
+        </select>
+        <button class="btn ghost" id="btnExportSrt">Export .SRT</button>
+        <button class="btn ghost" id="btnExportColab">Export Colab .PY</button>
+      </div>
+    </div>
+
+    <div class="grid-main">
+      <div class="card" style="display:grid;gap:8px;align-content:start">
+        <div class="stage">
+          <video id="vid" controls playsinline></video>
+          <div class="sub-overlay" id="subOverlay">សួស្តី! ត្រៀមបកប្រែវីដេអូទៅជាភាសាខ្មែរ</div>
+        </div>
+        <div class="row" style="justify-content:space-between;font-size:12px;color:var(--muted)">
+          <span id="vidInfo">មិនទាន់មានវីដេអូ</span>
+          <label class="row" style="gap:4px">Speed <input id="rate" type="number" step="0.05" value="1.0" style="width:72px" /></label>
+        </div>
+        <label style="font-size:12px;color:var(--muted)">Paste Source Text / SRT (ZH / EN / ទាំងអស់ពីវីដេអូ)
+          <textarea id="rawSource">1
+00:00:00,000 --> 00:00:04,000
+林动和绫清竹开始修炼新的功法。
+
+2
+00:00:04,500 --> 00:00:08,500
+Hello! This is a foreign recap video.</textarea>
+        </label>
+        <div class="row">
+          <button class="btn ghost" id="btnParseToTable">បញ្ចូលទៅក្នុង Table</button>
+          <button class="btn ghost" id="btnAddRow">+ ថែមជួរ</button>
+        </div>
+        <div class="msg" id="msg"></div>
+      </div>
+
+      <div class="card" style="display:grid;gap:8px;align-content:start">
+        <div class="row" style="justify-content:space-between">
+          <strong>Subtitle SRT Table &amp; Voice Timeline Editor</strong>
+          <span class="badge" id="rowCount">0 ជួរ</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:42px">#</th>
+                <th style="width:105px">Start</th>
+                <th style="width:105px">End</th>
+                <th>Khmer Text</th>
+                <th style="width:78px">Action</th>
+              </tr>
+            </thead>
+            <tbody id="srtBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card timeline">
+      <div class="track">
+        <div class="track-title">Video &amp; Subtitle Track</div>
+        <div class="clips" id="subClips"></div>
+      </div>
+      <div class="track">
+        <div class="track-title">Khmer Voice Track (TTS Preview)</div>
+        <div class="clips" id="voiceClips"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="adminModal">
+    <div class="modal">
+      <strong>បញ្ចូល Admin Passcode</strong>
+      <input id="adminPass" type="password" placeholder="DR-Admin@2026" />
+      <div class="row">
+        <button class="btn" id="btnConfirmAdmin" style="flex:1">Unlock</button>
+        <button class="btn ghost" id="btnCloseAdmin">បិទ</button>
+      </div>
+      <div class="msg" id="adminMsg"></div>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const ADMIN_PASS = "DR-Admin@2026";
+    const EMBEDDED_GEMINI_KEY = "";
+    let isPro = false, adminUnlocked = false, rows = [], videoFile = null;
+
+    for (let i = 0; i < 20; i++) {
+      const f = document.createElement("div");
+      f.className = "flake"; f.textContent = "❄";
+      f.style.left = Math.random() * 100 + "%";
+      f.style.animationDuration = (5 + Math.random() * 6) + "s";
+      f.style.animationDelay = (-Math.random() * 6) + "s";
+      $("snow").appendChild(f);
+    }
+
+    document.querySelectorAll("[data-theme]").forEach((b) => {
+      b.onclick = () => {
+        document.body.dataset.theme = b.dataset.theme;
+        document.querySelectorAll("[data-theme]").forEach((x) => x.classList.toggle("active", x === b));
+      };
+    });
+
+    function syncPlan() {
+      $("planBadge").textContent = isPro ? "PRO ACTIVE" : "FREE";
+      $("planBadge").className = isPro ? "badge pro" : "badge";
+    }
+    $("btnAdmin").onclick = () => {
+      if (adminUnlocked) $("adminBox").classList.toggle("open");
+      else { $("adminMsg").textContent = ""; $("adminModal").classList.add("open"); }
+    };
+    $("btnCloseAdmin").onclick = () => $("adminModal").classList.remove("open");
+    $("btnConfirmAdmin").onclick = () => {
+      if (($("adminPass").value || "").trim() === ADMIN_PASS) {
+        adminUnlocked = true; isPro = true; syncPlan();
+        $("adminPass").value = ""; $("adminModal").classList.remove("open"); $("adminBox").classList.add("open");
+        $("msg").textContent = "Unlock Admin + Master Pro រួចរាល់!";
+      } else $("adminMsg").textContent = "Passcode មិនត្រូវ។";
+    };
+    $("btnMasterPro").onclick = () => { isPro = !isPro; syncPlan(); };
+    $("btnLockAdmin").onclick = () => { adminUnlocked = false; $("adminBox").classList.remove("open"); };
+
+    function getGlossary() {
+      try { return JSON.parse($("glossaryInput").value || "{}"); } catch { return {}; }
+    }
+    function applyGlossary(text) {
+      let out = text;
+      for (const [k, v] of Object.entries(getGlossary()).sort((a,b) => b[0].length - a[0].length)) {
+        out = out.split(k).join(v);
+      }
+      return out;
+    }
+
+    function parseRaw(raw) {
+      const blocks = raw.trim().split(/\n\s*\n/).filter(Boolean);
+      const parsed = [];
+      blocks.forEach((b, i) => {
+        const lines = b.split("\n").map((x) => x.trim()).filter(Boolean);
+        let start = `00:00:${String(i*4).padStart(2,"0")},000`, end = `00:00:${String(i*4+4).padStart(2,"0")},000`, text = b;
+        if (lines.length >= 2 && lines[1].includes("-->")) {
+          const [s, e] = lines[1].split("-->").map((x) => x.trim());
+          start = s; end = e; text = lines.slice(2).join(" ");
+        } else if (lines[0]?.includes("-->")) {
+          const [s, e] = lines[0].split("-->").map((x) => x.trim());
+          start = s; end = e; text = lines.slice(1).join(" ");
+        }
+        parsed.push({ start, end, text: applyGlossary(text) });
+      });
+      return parsed;
+    }
+
+    function renderTable() {
+      $("rowCount").textContent = rows.length + " ជួរ";
+      $("srtBody").innerHTML = rows.map((r, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td><input value="${r.start}" onchange="rows[${i}].start=this.value;renderClips()" /></td>
+          <td><input value="${r.end}" onchange="rows[${i}].end=this.value;renderClips()" /></td>
+          <td><input value="${r.text.replace(/"/g,"&quot;")}" onchange="rows[${i}].text=this.value;renderClips()" /></td>
+          <td>
+            <button class="btn ghost" onclick="speakLine(${i})">▶</button>
+            <button class="btn danger" onclick="rows.splice(${i},1);renderTable()">✕</button>
+          </td>
+        </tr>
+      `).join("");
+      renderClips();
+    }
+
+    function renderClips() {
+      $("subClips").innerHTML = rows.map((r, i) => `<div class="clip" onclick="jumpTo(${i})">#${i+1} ${r.text.slice(0,18)}</div>`).join("");
+      $("voiceClips").innerHTML = rows.map((r, i) => `<div class="clip voice" onclick="speakLine(${i})">🔊 #${i+1}</div>`).join("");
+    }
+
+    function toSec(t) {
+      const m = (t || "").match(/(\d+):(\d+):(\d+)[,.](\d+)/);
+      return m ? (+m[1])*3600 + (+m[2])*60 + (+m[3]) + (+m[4])/1000 : 0;
+    }
+    window.jumpTo = (i) => {
+      const v = $("vid");
+      if (v.src) v.currentTime = toSec(rows[i]?.start || "00:00:00,000");
+      $("subOverlay").textContent = rows[i]?.text || "";
+    };
+
+    $("btnParseToTable").onclick = () => { rows = parseRaw($("rawSource").value); renderTable(); $("msg").textContent = `បញ្ចូល ${rows.length} ជួររួច!`; };
+    $("btnAddRow").onclick = () => {
+      const n = rows.length;
+      rows.push({ start: `00:00:${String(n*4).padStart(2,"0")},000`, end: `00:00:${String(n*4+4).padStart(2,"0")},000`, text: "អត្ថបទខ្មែរថ្មី..." });
+      renderTable();
+    };
+
+    $("vidInput").onchange = (e) => {
+      const f = e.target.files?.[0]; if (!f) return;
+      videoFile = f;
+      $("vid").src = URL.createObjectURL(f);
+      $("vidInfo").textContent = `${f.name} (${(f.size/1048576).toFixed(1)} MB)`;
+      $("msg").textContent = "Upload វីដេអូរួច! ចុច Auto Translate → KH។";
+    };
+
+    $("vid").ontimeupdate = () => {
+      const t = $("vid").currentTime;
+      const cur = rows.find((r) => t >= toSec(r.start) && t <= toSec(r.end));
+      if (cur) $("subOverlay").textContent = cur.text;
+    };
+
+    $("btnTranslateAll").onclick = async () => {
+      const key = (($("apiKey").value || "").trim() || EMBEDDED_GEMINI_KEY);
+      const raw = $("rawSource").value.trim();
+      if (!raw) return;
+      rows = parseRaw(raw);
+      if (!key) {
+        renderTable();
+        $("msg").textContent = "សូម paste Gemini API Key ក្នុងប្រអប់ខាងលើដើម្បីបកប្រែ AI (ឥឡូវបាន Apply Glossary សិន)។";
+        return;
+      }
+      $("msg").textContent = "កំពុងបកប្រែ ZH/EN ទៅជាខ្មែរ...";
+      try {
+        const lines = rows.map((r, i) => `${i+1}. ${r.text}`).join("\n");
+        const prompt = `Translate these lines to natural Khmer recap style. Keep exact count (${rows.length}), one line per item, no extra commentary. Glossary: ${JSON.stringify(getGlossary())}\n${lines}`;
+        const url = key.startsWith("AIza")
+          ? `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`
+          : `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent`;
+        const headers = { "Content-Type": "application/json" };
+        if (!key.startsWith("AIza")) headers["Authorization"] = `Bearer ${key}`;
+        const res = await fetch(url, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+        });
+        const data = await res.json();
+        const rawOut = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        if (!rawOut) throw new Error(data?.error?.message || "No response");
+        const outLines = rawOut.split("\n").map((x) => x.replace(/^\d+[\).\s-]+/, "").trim()).filter(Boolean);
+        rows.forEach((r, i) => { if (outLines[i]) r.text = applyGlossary(outLines[i]); });
+        renderTable();
+        $("subOverlay").textContent = rows[0]?.text || "";
+        $("msg").textContent = "បកប្រែជាភាសាខ្មែររួចរាល់!";
+      } catch (err) {
+        renderTable();
+        $("msg").textContent = `បកប្រែបរាជ័យ — បាន Apply Glossary សិន (${err.message || "check key"})។`;
+      }
+    };
+
+    function speakText(txt) {
+      if (!("speechSynthesis" in window) || !txt) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(txt);
+      u.lang = "km-KH";
+      u.rate = Number($("rate").value || 1.0);
+      const v = $("voiceSelect").value;
+      u.pitch = v === "female" ? 1.18 : v === "clone" ? 1.05 : 0.92;
+      window.speechSynthesis.speak(u);
+    }
+    window.speakLine = (i) => { if (rows[i]) { $("subOverlay").textContent = rows[i].text; speakText(rows[i].text); } };
+    $("btnSpeakAll").onclick = () => speakText(rows.map((r) => r.text).join(" "));
+    $("btnStopSpeak").onclick = () => window.speechSynthesis?.cancel();
+
+    $("btnRenderVideo").onclick = async () => {
+      const v = $("vid");
+      if (!v.src) { $("msg").textContent = "សូម Upload វីដេអូជាមុន។"; return; }
+      const canvas = document.createElement("canvas");
+      canvas.width = v.videoWidth || 1280; canvas.height = v.videoHeight || 720;
+      const ctx = canvas.getContext("2d");
+      const stream = canvas.captureStream(30);
+      const chunks = [];
+      const rec = new MediaRecorder(stream, { mimeType: MediaRecorder.isTypeSupported("video/webm;codecs=vp8") ? "video/webm;codecs=vp8" : "" });
+      rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+      rec.onstop = () => {
+        const blob = new Blob(chunks, { type: "video/webm" });
+        const url = URL.createObjectURL(blob);
+        $("dlVideo").href = url; $("dlVideo").style.display = "inline-flex";
+        $("msg").textContent = "Render វីដេអូរួច! ចុច Download Video។";
+      };
+      $("msg").textContent = "កំពុង Render វីដេអូ + Subtitle...";
+      v.currentTime = 0; await v.play(); rec.start();
+      const drawFrame = () => {
+        if (v.paused || v.ended) { rec.stop(); return; }
+        ctx.drawImage(v, 0, 0, canvas.width, canvas.height);
+        const cur = rows.find((r) => v.currentTime >= toSec(r.start) && v.currentTime <= toSec(r.end));
+        if (cur) {
+          ctx.fillStyle = "rgba(0,0,0,.6)";
+          ctx.fillRect(canvas.width*0.08, canvas.height*0.80, canvas.width*0.84, canvas.height*0.11);
+          ctx.fillStyle = "#fde047";
+          ctx.font = `bold ${Math.round(canvas.height*0.042)}px sans-serif`;
+          ctx.textAlign = "center";
+          ctx.fillText(cur.text, canvas.width/2, canvas.height*0.87);
+        }
+        requestAnimationFrame(drawFrame);
+      };
+      drawFrame();
+    };
+
+    function downloadFile(name, content) {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([content], { type: "text/plain;charset=utf-8" }));
+      a.download = name; a.click(); URL.revokeObjectURL(a.href);
+    }
+    $("btnExportSrt").onclick = () => downloadFile("subs_kh.srt", rows.map((r, i) => `${i+1}\n${r.start} --> ${r.end}\n${r.text}\n`).join("\n"));
+    $("btnExportColab").onclick = () => downloadFile("recap_colab.py", `!pip -q install -U "av<14" faster-whisper edge-tts\nimport subprocess\nVIDEO="${videoFile?.name || "video.mp4"}"\nsubprocess.run(["edge-tts","--voice","km-KH-PisethNeural","--text",${JSON.stringify(rows.map(r=>r.text).join(" "))},"--write-media","kh.mp3"])\nsubprocess.run(["ffmpeg","-y","-i",VIDEO,"-i","kh.mp3","-c:v","copy","-shortest","out_kh.mp4"])\n`);
+
+    rows = parseRaw($("rawSource").value);
+    renderTable();
+    syncPlan();
+  </script>
+</body>
+</html>
